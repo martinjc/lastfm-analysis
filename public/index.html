@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Last.fm Listening History &amp; Forgotten Favorites</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <h1>Last.fm History Explorer</h1>
+          <p id="syncMeta" class="subtitle">Loading local cache…</p>
+        </div>
+        <div class="header-actions">
+          <button id="syncBtn" type="button" class="btn btn-primary">Sync New Scrobbles</button>
+          <a id="exportLink" href="/api/export.csv" class="btn btn-secondary">Export CSV</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="stats-grid" aria-label="Listening overview">
+        <article class="stat-card">
+          <span class="stat-label">Total Scrobbles</span>
+          <strong id="statTotalScrobbles" class="stat-value">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Unique Tracks</span>
+          <strong id="statUniqueTracks" class="stat-value">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Unique Artists</span>
+          <strong id="statUniqueArtists" class="stat-value">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Date Range</span>
+          <strong id="statDateRange" class="stat-value stat-value-sm">—</strong>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="yearlyHeading">
+        <div class="panel-header">
+          <h2 id="yearlyHeading">Scrobbles by Year</h2>
+        </div>
+        <div id="yearlyChart" class="yearly-chart" role="img" aria-label="Yearly scrobble counts"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="forgottenHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="forgottenHeading">Forgotten Favorites</h2>
+            <p class="panel-desc">
+              Tracks you played frequently in the past but haven't listened to recently.
+            </p>
+          </div>
+          <span id="resultCount" class="badge">0 tracks</span>
+        </div>
+
+        <form id="filterForm" class="filters-grid">
+          <label class="field">
+            <span>Min total plays</span>
+            <input id="minPlays" name="minPlays" type="number" min="1" max="1000" value="10" />
+          </label>
+          <label class="field">
+            <span>Not played in (days)</span>
+            <input id="inactiveDays" name="inactiveDays" type="number" min="1" max="10000" value="365" />
+          </label>
+          <label class="field">
+            <span>Max recent plays</span>
+            <input id="maxRecentPlays" name="maxRecentPlays" type="number" min="0" max="50" value="0" />
+          </label>
+          <label class="field">
+            <span>Sort by</span>
+            <select id="sortBy" name="sortBy">
+              <option value="plays">Most played overall</option>
+              <option value="rediscovery">Rediscovery score</option>
+              <option value="last_played">Longest forgotten</option>
+            </select>
+          </label>
+          <label class="field field-search">
+            <span>Filter artist or track</span>
+            <input id="search" name="search" type="search" placeholder="Search artist or title…" />
+          </label>
+          <div class="field field-submit">
+            <button type="submit" class="btn btn-primary">Apply</button>
+          </div>
+        </form>
+
+        <div id="statusBanner" class="status-banner" hidden></div>
+
+        <div tabindex="0" role="region" aria-labelledby="forgottenHeading" class="table-wrapper">
+          <table id="forgottenTable">
+            <thead>
+              <tr>
+                <th>Track</th>
+                <th>Artist</th>
+                <th class="num">Plays</th>
+                <th>Last Played</th>
+                <th class="num">Days Ago</th>
+                <th class="num">Score</th>
+                <th>History</th>
+              </tr>
+            </thead>
+            <tbody id="forgottenBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="trackDialog" closedby="any" aria-labelledby="dialogTitle">
+      <div class="dialog-header">
+        <div>
+          <h3 id="dialogTitle">Track History</h3>
+          <p id="dialogSubtitle" class="subtitle"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn-secondary" aria-label="Close dialog">Close</button>
+        </form>
+      </div>
+      <div id="dialogBody" class="dialog-body"></div>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

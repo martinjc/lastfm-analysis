@@ -1,0 +1,22 @@
+{
+  "name": "lastfm-analysis",
+  "version": "1.0.0",
+  "description": "Download, cache, and analyze your Last.fm listening history",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "sync": "tsx src/cli.ts sync",
+    "stats": "tsx src/cli.ts stats",
+    "forgotten": "tsx src/cli.ts forgotten",
+    "serve": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
