@@ -272,6 +272,75 @@ h2, h3 {
   font-size: 0.82rem;
 }
 
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.track-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.track-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.track-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-link:hover {
+  background: var(--surface-alt);
+}
+
+.icon-link-spotify:hover {
+  color: #1db954;
+}
+
+.icon-link-deezer:hover {
+  color: #a238ff;
+}
+
+.app-footer {
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.5rem 1.75rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  justify-content: space-between;
+}
+
+.footer-inner a {
+  color: inherit;
+}
+
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;

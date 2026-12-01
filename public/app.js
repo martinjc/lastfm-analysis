@@ -36,6 +36,76 @@ function formatDate(uts) {
   return new Date(uts * 1000).toISOString().slice(0, 10);
 }
 
+function getServiceLinks(artist, track) {
+  const query = encodeURIComponent(`${artist} ${track}`);
+  return {
+    spotify: `https://open.spotify.com/search/${query}/tracks`,
+    deezer: `https://www.deezer.com/search/${query}/track`,
+  };
+}
+
+function createServiceIconSvg(service) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '14');
+  svg.setAttribute('height', '14');
+  svg.setAttribute('aria-hidden', 'true');
+
+  if (service === 'spotify') {
+    svg.setAttribute('fill', 'currentColor');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute(
+      'd',
+      'M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.8 15.1c-.2.3-.6.4-.9.2-2.5-1.5-5.6-1.9-9.3-1-.4.1-.7-.2-.8-.5-.1-.4.2-.7.5-.8 4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9c-.2.4-.7.5-1.1.3-2.8-1.7-7.1-2.2-10.4-1.2-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3.8-1.1 8.5-.6 11.7 1.4.4.2.5.7.3 1zm.1-3c-3.4-2-9-2.2-12.2-1.2-.5.2-1-.1-1.2-.6-.2-.5.1-1 .6-1.2 3.7-1.1 9.9-.9 13.8 1.4.5.3.6.9.3 1.3-.3.4-.9.6-1.3.3z'
+    );
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // Deezer-style equalizer bars icon
+  svg.setAttribute('fill', 'currentColor');
+  const bars = [
+    { x: 2, y: 14, w: 3.2, h: 6 },
+    { x: 6.8, y: 10, w: 3.2, h: 10 },
+    { x: 11.6, y: 6, w: 3.2, h: 14 },
+    { x: 16.4, y: 11, w: 3.2, h: 9 },
+  ];
+  for (const b of bars) {
+    const rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', String(b.x));
+    rect.setAttribute('y', String(b.y));
+    rect.setAttribute('width', String(b.w));
+    rect.setAttribute('height', String(b.h));
+    rect.setAttribute('rx', '1');
+    svg.appendChild(rect);
+  }
+  return svg;
+}
+
+function createServiceIconLink(service, label, href) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.className = `icon-link icon-link-${service}`;
+  link.title = label;
+  link.setAttribute('aria-label', label);
+  link.appendChild(createServiceIconSvg(service));
+  return link;
+}
+
+function createServiceLink(label, href) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.className = 'btn btn-secondary btn-sm';
+  link.style.textDecoration = 'none';
+  link.textContent = label;
+  return link;
+}
+
 function showStatus(message) {
   if (!message) {
     statusBanner.hidden = true;
@@ -159,7 +229,15 @@ async function openTrackTimeline(track) {
     list.appendChild(li);
   }
 
-  dialogBody.append(barsHeading, barsContainer, variantsHeading, list);
+  const links = getServiceLinks(track.artist, track.track);
+  const linksRow = document.createElement('div');
+  linksRow.className = 'row-actions';
+  linksRow.append(
+    createServiceLink('Open in Spotify', links.spotify),
+    createServiceLink('Open in Deezer', links.deezer)
+  );
+
+  dialogBody.append(linksRow, barsHeading, barsContainer, variantsHeading, list);
 }
 
 async function loadForgottenFavorites() {
@@ -185,20 +263,42 @@ async function loadForgottenFavorites() {
 
     const trackTh = document.createElement('th');
     trackTh.scope = 'row';
-    trackTh.textContent = track.track;
+
+    const trackCell = document.createElement('div');
+    trackCell.className = 'track-cell';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'track-title-row';
+
+    const titleText = document.createElement('span');
+    titleText.textContent = track.track;
+    titleRow.appendChild(titleText);
+
     if (track.loved) {
       const lovedSpan = document.createElement('span');
       lovedSpan.className = 'loved-pill';
       lovedSpan.textContent = '♥';
       lovedSpan.title = 'Loved track';
-      trackTh.appendChild(lovedSpan);
+      titleRow.appendChild(lovedSpan);
     }
+
+    const links = getServiceLinks(track.artist, track.track);
+    const iconsWrap = document.createElement('span');
+    iconsWrap.className = 'track-icons';
+    iconsWrap.append(
+      createServiceIconLink('spotify', `Search "${track.track}" by ${track.artist} on Spotify`, links.spotify),
+      createServiceIconLink('deezer', `Search "${track.track}" by ${track.artist} on Deezer`, links.deezer)
+    );
+    titleRow.appendChild(iconsWrap);
+    trackCell.appendChild(titleRow);
+
     if (track.variants.length > 1) {
       const note = document.createElement('span');
       note.className = 'variants-note';
       note.textContent = `${track.variants.length} merged versions`;
-      trackTh.appendChild(note);
+      trackCell.appendChild(note);
     }
+    trackTh.appendChild(trackCell);
 
     const artistTd = document.createElement('td');
     artistTd.textContent = track.artist;
